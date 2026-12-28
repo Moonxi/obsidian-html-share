@@ -1,20 +1,23 @@
 /* MoonXi HTML Share — Native Obsidian Flagship Styling (240Hz+ GPU Motion, Zero Extra Banners) */
 
+.workspace-leaf-content[data-type="moonxi-html-view"] > .view-content.moonxi-html-view-content,
 .workspace-leaf-content[data-type="moonxi-html-view"] > .view-content,
 .workspace-leaf-content[data-type="moonxi-html-view"] .view-content,
+.workspace-tabs.mod-stacked .workspace-leaf-content[data-type="moonxi-html-view"] > .view-content.moonxi-html-view-content,
 .workspace-tabs.mod-stacked .workspace-leaf-content[data-type="moonxi-html-view"] > .view-content,
 .workspace-tabs.mod-stacked .workspace-leaf-content[data-type="moonxi-html-view"] .view-content,
+.moonxi-html-view-content.view-content,
 .moonxi-html-view-content {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 0 !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
   background: var(--background-primary);
 }
 
@@ -26,20 +29,22 @@
   overflow: hidden;
 }
 
+.moonxi-html-view-content .moonxi-html-stage > iframe.moonxi-html-iframe,
 .moonxi-html-iframe {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: block !important;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
   background: #ffffff;
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
+.moonxi-html-view-content .moonxi-html-stage > textarea.moonxi-html-source-editor,
 .moonxi-html-source-editor {
   position: absolute;
   inset: 0;
@@ -54,7 +59,7 @@
   background: var(--background-primary);
   color: var(--text-normal);
   font-family: var(--font-monospace);
-  font-size: 13.5px;
+  font-size: var(--moonxi-source-font-size, 13.5px);
   line-height: 1.65;
   tab-size: 2;
   overflow: auto;
@@ -126,13 +131,14 @@
   transform: scale(1) translateY(0);
 }
 
+.moonxi-find-bar input[type="text"].moonxi-find-input,
 .moonxi-find-input {
   width: 180px;
   height: 26px;
   padding: 0 6px;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
   color: var(--text-normal);
   font-size: 12.5px;
   outline: none;
@@ -283,6 +289,8 @@
   color: var(--text-muted);
 }
 
+.modal .moonxi-share-modal button.moonxi-status-pill,
+.moonxi-share-modal button.moonxi-status-pill,
 .moonxi-status-pill {
   display: inline-flex;
   align-items: center;
@@ -296,9 +304,10 @@
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
+.modal .moonxi-share-modal button.moonxi-status-pill:disabled,
 .moonxi-status-pill:disabled {
   cursor: default;
   opacity: 0.9;
@@ -365,16 +374,20 @@
   min-width: 88px;
 }
 
+.modal .moonxi-share-modal button.moonxi-copy-btn.is-copied,
+.moonxi-share-modal button.moonxi-copy-btn.is-copied,
 .moonxi-copy-btn.is-copied {
-  background-color: var(--color-green, #16a34a) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
+  background-color: var(--color-green, #16a34a);
+  color: #ffffff;
+  border-color: transparent;
 }
 
+.modal .moonxi-share-modal button.moonxi-icon-btn,
+.moonxi-share-modal button.moonxi-icon-btn,
 .moonxi-icon-btn {
   width: 32px;
   height: 32px;
-  padding: 0 !important;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -393,22 +406,26 @@
   border: 1px solid var(--background-modifier-border);
 }
 
+.modal .moonxi-share-modal .moonxi-segmented button.moonxi-segment-btn,
+.moonxi-share-modal .moonxi-segmented button.moonxi-segment-btn,
 .moonxi-segment-btn {
   height: 28px;
-  border: 0 !important;
-  border-radius: 6px !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
 
+.modal .moonxi-share-modal .moonxi-segmented button.moonxi-segment-btn.is-active,
+.moonxi-share-modal .moonxi-segmented button.moonxi-segment-btn.is-active,
 .moonxi-segment-btn.is-active {
-  background: var(--background-primary) !important;
+  background: var(--background-primary);
   color: var(--text-normal);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 /* Inline Custom Short Slug Prefix + Input */
@@ -436,14 +453,16 @@
   user-select: none;
 }
 
+.modal .moonxi-share-modal .moonxi-slug-composite input[type="text"].moonxi-slug-input,
+.moonxi-slug-composite input[type="text"].moonxi-slug-input,
 .moonxi-slug-input {
   flex: 1 1 auto;
   min-width: 60px;
   height: 28px;
-  padding: 0 2px !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
+  padding: 0 2px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
   font-family: var(--font-monospace);
   font-size: 12.5px;
   color: var(--text-normal);
@@ -480,22 +499,25 @@
   border-top: 1px solid var(--background-modifier-border);
 }
 
+.modal .moonxi-share-modal .moonxi-fold button.moonxi-fold-trigger,
+.moonxi-share-modal .moonxi-fold button.moonxi-fold-trigger,
 .moonxi-fold-trigger {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   align-self: flex-start;
   height: 26px;
-  padding: 0 4px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
 }
 
+.modal .moonxi-share-modal .moonxi-fold button.moonxi-fold-trigger:hover,
 .moonxi-fold-trigger:hover {
   color: var(--text-normal);
 }
@@ -536,22 +558,26 @@
   flex: 1 1 auto;
 }
 
+.modal .moonxi-share-modal button.moonxi-alias-pill,
+.moonxi-shared-item button.moonxi-alias-pill,
 .moonxi-alias-pill {
   height: 22px;
-  padding: 0 7px !important;
-  border-radius: 999px !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  background: var(--background-secondary) !important;
-  box-shadow: none !important;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  box-shadow: none;
   font-family: var(--font-monospace);
   font-size: 11px;
   color: var(--text-muted);
   cursor: pointer;
 }
 
+.modal .moonxi-share-modal button.moonxi-alias-pill:hover,
+.moonxi-shared-item button.moonxi-alias-pill:hover,
 .moonxi-alias-pill:hover {
   color: var(--text-normal);
-  border-color: var(--interactive-accent) !important;
+  border-color: var(--interactive-accent);
 }
 
 .moonxi-revoke-btn {
@@ -683,7 +709,7 @@
   .moonxi-modal-shell,
   .moonxi-disclosure-panel,
   .moonxi-status-pill.is-syncing .moonxi-status-dot {
-    animation: none !important;
+    animation: none;
   }
 
   .moonxi-find-bar,
@@ -692,15 +718,17 @@
   .moonxi-share-modal button,
   .moonxi-shared-item-actions button,
   .moonxi-fold-chevron {
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms;
   }
 
   .moonxi-find-bar.is-hidden,
   .moonxi-find-bar.is-open,
   .moonxi-zoom-badge,
   .moonxi-zoom-badge.is-visible,
+  .moonxi-find-btn:active,
+  .moonxi-fold.is-expanded .moonxi-fold-chevron,
   .moonxi-share-modal button:active:not(:disabled),
   .moonxi-shared-item-actions button:active:not(:disabled) {
-    transform: none !important;
+    transform: none;
   }
 }

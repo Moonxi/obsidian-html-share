@@ -529,16 +529,8 @@ function readObsidianLanguage(): string {
     try {
       return customLanguageProvider() || "en";
     } catch {
-      // Fall through to optional runtime lookup
+      // Fall through to navigator fallback
     }
-  }
-  try {
-    const obs = require("obsidian") as { getLanguage?: () => string };
-    if (obs && typeof obs.getLanguage === "function") {
-      return obs.getLanguage() || "en";
-    }
-  } catch {
-    // Safe zero-dependency fallback when running in pure Bun / Node tests without Obsidian runtime
   }
   if (typeof navigator !== "undefined" && typeof navigator.language === "string") {
     return navigator.language || "en";

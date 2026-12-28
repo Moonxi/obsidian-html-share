@@ -144,6 +144,7 @@ export class HtmlFileView extends FileView {
       this.findBar = new HtmlFindBar(this.contentEl, {
         getMode: () => this.mode,
         isStrictSandbox: () => this.plugin.settings.strictSandbox,
+        getIframe: () => (this.plugin.settings.strictSandbox ? null : this.iframeEl),
         getIframeDocument: () => {
           if (this.plugin.settings.strictSandbox || !this.iframeEl) {
             return null;
@@ -317,14 +318,27 @@ export class HtmlFileView extends FileView {
     const pct = `${Math.round(this.zoomLevel * 100)}%`;
     if (this.mode === "preview" && this.iframeEl && !this.plugin.settings.strictSandbox) {
       try {
-        const docEl = this.iframeEl.contentDocument?.documentElement;
-        docEl?.style.setProperty("zoom", pct);
+        const doc = this.iframeEl.contentDocument;
+        const head = doc?.head;
+        if (doc && head) {
+          const zoomCss = `html { zoom: ${pct}; }`;
+          const existing = doc.getElementById("moonxi-reader-zoom");
+          if (existing) {
+            existing.textContent = zoomCss;
+          } else {
+            const styleEl = createEl("style", {
+              attr: { id: "moonxi-reader-zoom" },
+              text: zoomCss,
+            });
+            head.appendChild(styleEl);
+          }
+        }
       } catch {
         // Ignore strict sandbox restriction
       }
     } else if (this.mode === "source" && this.sourceEditorEl) {
       const px = Math.round(13.5 * this.zoomLevel * 10) / 10;
-      this.sourceEditorEl.setCssProps({ "font-size": `${px}px` });
+      this.sourceEditorEl.setCssProps({ "--moonxi-source-font-size": `${px}px` });
     }
   }
 

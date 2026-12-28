@@ -19,6 +19,7 @@ const SKIP_TAGS = new Set([
 export interface FindBarHost {
   getMode: () => "preview" | "source";
   isStrictSandbox: () => boolean;
+  getIframe: () => HTMLIFrameElement | null;
   getIframeDocument: () => Document | null;
   getSourceEditor: () => HTMLTextAreaElement | null;
   onCloseRestoreFocus?: () => void;
@@ -244,7 +245,7 @@ export class HtmlFindBar {
       return;
     }
 
-    this.ensurePreviewHighlightStyle(doc);
+    this.ensurePreviewHighlightStyle();
 
     const needle = query.toLowerCase();
     const needleLen = needle.length;
@@ -283,7 +284,7 @@ export class HtmlFindBar {
         continue;
       }
 
-      const frag = doc.createDocumentFragment();
+      const frag = doc.adoptNode(createFragment());
       while (hitPos >= 0) {
         totalFound += 1;
         if (hitPos > cursor) {
@@ -291,9 +292,12 @@ export class HtmlFindBar {
         }
         const matchedText = raw.slice(hitPos, hitPos + needleLen);
         if (marks.length < MAX_PREVIEW_HIGHLIGHTS) {
-          const mark = doc.createElement("mark");
-          mark.className = "moonxi-find-hit";
-          mark.textContent = matchedText;
+          const mark = doc.adoptNode(
+            createEl("mark", {
+              cls: "moonxi-find-hit",
+              text: matchedText,
+            }),
+          );
           frag.appendChild(mark);
           marks.push(mark);
         } else {
@@ -413,27 +417,31 @@ export class HtmlFindBar {
     this.countEl.setText(`${this.activeIndex + 1} / ${suffix}`);
   }
 
-  private ensurePreviewHighlightStyle(doc: Document): void {
-    if (doc.getElementById(FIND_STYLE_ID)) {
+  private ensurePreviewHighlightStyle(): void {
+    const doc = this.host.getIframe()?.contentDocument;
+    const head = doc?.head;
+    if (!doc || !head || doc.getElementById(FIND_STYLE_ID)) {
       return;
     }
-    const styleEl = doc.createElement("style");
-    styleEl.id = FIND_STYLE_ID;
-    styleEl.textContent = [
-      "mark.moonxi-find-hit {",
-      "  background: rgba(250, 204, 21, 0.48) !important;",
-      "  color: inherit !important;",
-      "  padding: 0 1px !important;",
-      "  border-radius: 2px !important;",
-      "  box-shadow: none !important;",
+    const styleText = [
+      "html body mark.moonxi-find-hit {",
+      "  background: rgba(250, 204, 21, 0.48);",
+      "  color: inherit;",
+      "  padding: 0 1px;",
+      "  border-radius: 2px;",
+      "  box-shadow: none;",
       "}",
-      'mark.moonxi-find-hit[data-active="true"] {',
-      "  background: rgba(249, 115, 22, 0.86) !important;",
-      "  color: #ffffff !important;",
-      "  outline: 2px solid rgba(249, 115, 22, 0.45) !important;",
+      'html body mark.moonxi-find-hit[data-active="true"] {',
+      "  background: rgba(249, 115, 22, 0.86);",
+      "  color: #ffffff;",
+      "  outline: 2px solid rgba(249, 115, 22, 0.45);",
       "}",
     ].join("\n");
-    (doc.head ?? doc.documentElement).appendChild(styleEl);
+    const styleEl = createEl("style", {
+      attr: { id: FIND_STYLE_ID },
+      text: styleText,
+    });
+    head.appendChild(styleEl);
   }
 
   public clearHighlights(): void {

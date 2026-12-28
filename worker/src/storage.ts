@@ -552,7 +552,7 @@ export async function allocateNextVersion(
   shareId: string,
   assetPath: string,
 ): Promise<number> {
-  let activeVer = 0;
+  let activeVer: number;
   if (assetPath === "") {
     const existing = await getShareAnyState(db, shareId);
     activeVer = existing ? Number(existing.active_version ?? 0) : 0;

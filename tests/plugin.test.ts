@@ -7,7 +7,10 @@ await mock.module("obsidian", () => ({
   getLanguage: () => mockObsidianLang,
 }));
 
-const { formatRelativeSyncTime, resolveLocale, t } = await import("../plugin/src/i18n");
+const { formatRelativeSyncTime, resolveLocale, setLanguageProvider, t } = await import(
+  "../plugin/src/i18n"
+);
+setLanguageProvider(() => mockObsidianLang);
 
 import {
   extractCssUrls,

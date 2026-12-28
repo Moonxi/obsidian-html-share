@@ -315,11 +315,11 @@ async function handleSharePasswordAuth(
 
   const contentType = (request.headers.get("Content-Type") ?? "").toLowerCase();
   const isJson = contentType.includes("application/json");
-  let submittedPassword = "";
+  let submittedPassword: string;
 
   try {
     if (isJson) {
-      const payload = (await request.json()) as { password?: unknown };
+      const payload = await request.json<{ password?: unknown }>();
       submittedPassword = typeof payload?.password === "string" ? payload.password : "";
     } else {
       const form = await request.formData();
@@ -434,7 +434,7 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
     if (method === "PUT") {
       let body: { targetShareId?: unknown };
       try {
-        body = (await request.json()) as { targetShareId?: unknown };
+        body = await request.json<{ targetShareId?: unknown }>();
       } catch {
         return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, corsHeaders);
       }
@@ -533,7 +533,7 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
   if (subRoute === "rename-id" && method === "POST") {
     let body: { newShareId?: unknown; keepOldAlias?: unknown };
     try {
-      body = (await request.json()) as { newShareId?: unknown; keepOldAlias?: unknown };
+      body = await request.json<{ newShareId?: unknown; keepOldAlias?: unknown }>();
     } catch {
       return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, corsHeaders);
     }
@@ -615,7 +615,7 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
   if (subRoute === "meta" && method === "PATCH") {
     let body: { title?: unknown; password?: unknown };
     try {
-      body = (await request.json()) as { title?: unknown; password?: unknown };
+      body = await request.json<{ title?: unknown; password?: unknown }>();
     } catch {
       return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, corsHeaders);
     }
@@ -667,9 +667,14 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
   }
 
   if (subRoute === "upload/init" && method === "POST") {
-    let body: { assetPath?: unknown; title?: unknown; contentType?: unknown } = {};
+    interface UploadInitPayload {
+      assetPath?: unknown;
+      title?: unknown;
+      contentType?: unknown;
+    }
+    let body: UploadInitPayload;
     try {
-      body = (await request.json()) as typeof body;
+      body = await request.json<UploadInitPayload>();
     } catch {
       body = {};
     }
@@ -739,7 +744,7 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
   }
 
   if (subRoute === "upload/commit" && method === "POST") {
-    let body: {
+    interface UploadCommitPayload {
       version?: unknown;
       chunkCount?: unknown;
       byteSize?: unknown;
@@ -749,9 +754,10 @@ async function handleApiRoute(request: Request, env: Env, url: URL): Promise<Res
       contentType?: unknown;
       passwordAction?: unknown;
       password?: unknown;
-    };
+    }
+    let body: UploadCommitPayload;
     try {
-      body = (await request.json()) as typeof body;
+      body = await request.json<UploadCommitPayload>();
     } catch {
       return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400, corsHeaders);
     }

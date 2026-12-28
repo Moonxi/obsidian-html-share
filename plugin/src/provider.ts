@@ -53,7 +53,7 @@ function areAssetHashesEqual(
 /**
  * Fallback standard Fetch transport when no custom `options.transport` (such as Obsidian's
  * `requestUrl` wrapper or unit-test bridge transport) is injected.
- * Zero `require("obsidian")` or `node:*` imports so mobile & test runtimes load cleanly.
+ * Zero CommonJS dynamic obsidian imports or `node:*` imports so mobile & test runtimes load cleanly.
  */
 export function createDefaultTransport(): HttpTransport {
   return async (req: TransportRequest): Promise<TransportResponse> => {

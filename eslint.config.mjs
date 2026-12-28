@@ -4,7 +4,6 @@ import obsidianmd from "eslint-plugin-obsidianmd";
 export default defineConfig([
   globalIgnores([
     "node_modules",
-    "worker/**",
     "tests/**",
     "fixtures/**",
     "docs/**",
@@ -31,6 +30,15 @@ export default defineConfig([
           brands: ["Obsidian", "Cloudflare", "MoonXi", "GitHub"],
         },
       ],
+    },
+  },
+  {
+    files: ["worker/src/**/*.ts"],
+    languageOptions: {
+      parserOptions: {
+        project: "./worker/tsconfig.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
   },
 ]);

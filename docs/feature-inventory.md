@@ -1,10 +1,10 @@
-# `moonxi-html-share` 全功能逐点 SOTA 规格与 v0.1.0 核销台账
+# `moonxi-html-share` 全功能逐点 SOTA 规格与 v0.1.1 核销台账
 
 - **范围**：覆盖 `VIEW`（阅读与编辑）、`SHARE`（分享交互与视觉拟音）、`SYNC`（防丢链与性能引擎）、`CLOUD`（Worker 公网与安全）4 大域，共 **18** 项功能点，逐按钮、逐状态、逐设置项零遗漏。
-- **G0 基线 → v0.1.0 核销进展**：G0 基线为 `PASS` 5 项 / `GAP` 7 项 / `FAIL` 6 项；v0.1.0 全部 **18 / 18** 项均已完成实现并纳入核销台账（严格区分「实机/浏览器交互验收」「线上 HTTPS E2E」「自动化单测/静态门禁」，零幻觉、零越级宣称）。
+- **G0 基线 → v0.1.1 核销进展**：G0 基线为 `PASS` 5 项 / `GAP` 7 项 / `FAIL` 6 项；v0.1.1（`minAppVersion: "1.8.7"`，清零 Obsidian 官方审查全部 Error / Warning 并接入 GitHub Artifact Attestations）全部 **18 / 18** 项均已完成实现并纳入核销台账（严格区分「实机/浏览器交互验收」「线上 HTTPS E2E」「自动化单测/静态门禁」，零幻觉、零越级宣称）。
 - **共享类型契约**：已锁定 `plugin/src/types.ts`（`enableMicroSounds`、`SyncShareResult.skipped`、`RemoteReconcileResult`、`RemoteShareStatus.aliases`），双端 `tsc --noEmit` 退出码 `0`。
 
-## 0. v0.1.0 核验汇总与未覆盖项透明声明
+## 0. v0.1.1 核验汇总与未覆盖项透明声明
 
 ### 0.1 已核实证据汇总
 1. **自动化质量门禁（宿主机实测通过）**
@@ -23,9 +23,9 @@
 - **iOS / Android Obsidian Mobile 真机运行态：`UNVERIFIED`**。代码层已清零全部 `node:*` / `electron` 依赖、`isDesktopOnly: false`、`platform: "browser"` 且 `eslint-plugin-obsidianmd` 0 错误 0 警告，但尚未在物理手机 Obsidian Mobile 上安装实跑。
 - **桌面端局部未单独点击/截图复核项**：`VIEW-04`（外链与相对链接本次实机未额外点击）、`VIEW-05`（顶栏打印按钮实机可见，缩放快捷键与打印动作未单独实机触发）、`SHARE-05`（Obsidian 设置标签页本次未单独截图，待用户手点复核）。上述条目均已通过自动化单测/静态门禁，并在下表如实降级标注核验级别。
 
-## 1. 全功能总表（v0.1.0 核销台账）
+## 1. 全功能总表（v0.1.1 核销台账）
 
-| ID | 名称 | 所属域 | v0.1.0 实施状态 | 规格文档链接 | 核验级别与状态 | 核验依据摘要 |
+| ID | 名称 | 所属域 | v0.1.1 实施状态 | 规格文档链接 | 核验级别与状态 | 核验依据摘要 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | VIEW-01 | HTML 同源预览渲染、热重载与视图自愈 | VIEW | DONE | [VIEW-01-preview-render-and-self-heal.md](item-specs/view/VIEW-01-preview-render-and-self-heal.md) | 桌面实机交互验收 PASS + 自动化门禁 PASS | Obsidian `1.16.2` Stacked Tabs 实机清晰完整渲染 1.26 MB 真实大型 HTML 文档，无白屏，顶栏 5 枚原生操作图标正常；双端 `tsc` / `eslint` / `bun test` 全过。 |
 | VIEW-02 | 源码编辑模式与外部编辑器联动 | VIEW | DONE | [VIEW-02-source-editor-and-external-open.md](item-specs/view/VIEW-02-source-editor-and-external-open.md) | 桌面实机可见 PASS + 自动化单测/静态门禁 PASS | Obsidian `1.16.2` 顶栏「默认应用打开」「切换源码编辑」按钮存在且正常；`Platform.isDesktopApp` 保护与单测/静态门禁通过（移动端真机 `UNVERIFIED`）。 |

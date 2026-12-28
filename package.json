@@ -1,0 +1,21 @@
+{
+  "name": "obsidian-html-share",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["plugin", "worker"],
+  "scripts": {
+    "build:plugin": "bun --cwd plugin run build",
+    "build:release": "node plugin/esbuild.config.mjs",
+    "lint": "./node_modules/.bin/eslint .",
+    "typecheck:plugin": "bun --cwd plugin run typecheck",
+    "typecheck:worker": "bun --cwd worker run typecheck",
+    "typecheck": "bun run typecheck:plugin && bun run typecheck:worker",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.gemini-task/
+plugin/main.js
+plugin/main.js.map
+.dev.vars
+*.local
+worker/wrangler.local.toml
+.DS_Store

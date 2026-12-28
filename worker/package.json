@@ -1,0 +1,12 @@
+{
+  "name": "moonxi-html-share-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "typescript": "^5.7.2"
+  }
+}

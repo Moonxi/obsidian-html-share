@@ -1,0 +1,13 @@
+name = "moonxi-html-share"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Optional: bind a custom domain in Cloudflare Workers
+# routes = [
+#   { pattern = "docs.example.com", custom_domain = true }
+# ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moonxi-html-share-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

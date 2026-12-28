@@ -34,10 +34,11 @@ jobs:
         run: |
           TAG_VERSION="${GITHUB_REF_NAME}"
           ROOT_VER=$(node -p "require('./manifest.json').version")
+          ROOT_PKG_VER=$(node -p "require('./package.json').version")
           PLUGIN_VER=$(node -p "require('./plugin/manifest.json').version")
           PLUGIN_PKG_VER=$(node -p "require('./plugin/package.json').version")
-          if [ "$TAG_VERSION" != "$ROOT_VER" ] || [ "$TAG_VERSION" != "$PLUGIN_VER" ] || [ "$TAG_VERSION" != "$PLUGIN_PKG_VER" ]; then
-            echo "Tag ($TAG_VERSION) does not match manifest/package versions ($ROOT_VER / $PLUGIN_VER / $PLUGIN_PKG_VER)"
+          if [ "$TAG_VERSION" != "$ROOT_VER" ] || [ "$TAG_VERSION" != "$ROOT_PKG_VER" ] || [ "$TAG_VERSION" != "$PLUGIN_VER" ] || [ "$TAG_VERSION" != "$PLUGIN_PKG_VER" ]; then
+            echo "Tag ($TAG_VERSION) does not match manifest/package versions ($ROOT_VER / $ROOT_PKG_VER / $PLUGIN_VER / $PLUGIN_PKG_VER)"
             exit 1
           fi
 
@@ -52,11 +53,11 @@ jobs:
 
       - name: Bundle release artifacts
         run: |
-          bun run build:release
+          bun run build
           mkdir -p dist-release
-          cp plugin/main.js dist-release/main.js
+          cp main.js dist-release/main.js
           cp manifest.json dist-release/manifest.json
-          cp plugin/styles.css dist-release/styles.css
+          cp styles.css dist-release/styles.css
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2

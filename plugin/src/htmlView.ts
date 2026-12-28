@@ -1,6 +1,7 @@
 import {
   FileView,
   Keymap,
+  Menu,
   Notice,
   Platform,
   Scope,
@@ -135,6 +136,85 @@ export class HtmlFileView extends FileView {
   public override canAcceptExtension(extension: string): boolean {
     const lower = extension.toLowerCase();
     return lower === "html" || lower === "htm";
+  }
+
+  public override onPaneMenu(menu: Menu, source: string): void {
+    super.onPaneMenu(menu, source);
+    const file = this.file;
+    if (!file) {
+      return;
+    }
+
+    if (source === "more-options") {
+      const strings = t();
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(this.mode === "preview" ? strings.switchToSource : strings.switchToPreview)
+          .setIcon(this.mode === "preview" ? "code" : "eye")
+          .onClick(() => {
+            void this.toggleMode();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(strings.findInPage)
+          .setIcon("search")
+          .onClick(() => {
+            this.openFindBar();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(strings.menuReloadPage)
+          .setIcon("refresh-cw")
+          .onClick(() => {
+            void this.forceReload();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(strings.menuZoomIn)
+          .setIcon("zoom-in")
+          .onClick(() => {
+            this.zoomIn();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(strings.menuZoomOut)
+          .setIcon("zoom-out")
+          .onClick(() => {
+            this.zoomOut();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("pane")
+          .setTitle(strings.menuResetZoom)
+          .setIcon("rotate-ccw")
+          .onClick(() => {
+            this.resetZoom();
+          }),
+      );
+      menu.addItem((item) =>
+        item
+          .setSection("action")
+          .setTitle(strings.printOrPdf)
+          .setIcon("printer")
+          .onClick(() => {
+            this.printDocument();
+          }),
+      );
+    }
+
+    // Match Obsidian EditableFileView behavior so all native file operations
+    // (rename, delete, move, reveal, copy path) and plugin file-menu share items appear.
+    this.app.workspace.trigger("file-menu", menu, file, source, this.leaf);
   }
 
   private ensureViewChrome(): HTMLDivElement {

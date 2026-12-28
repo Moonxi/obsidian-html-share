@@ -43,7 +43,7 @@ export interface I18nStrings {
   cmdOpenExternal: string;
   cmdSyncAll: string;
 
-  // File context menu
+  // File context menu & pane menu
   menuShareAndCopy: string;
   menuBindExisting: string;
   menuCopyLink: string;
@@ -52,6 +52,10 @@ export interface I18nStrings {
   menuBindOther: string;
   menuRevokeShare: string;
   menuOpenExternal: string;
+  menuReloadPage: string;
+  menuZoomIn: string;
+  menuZoomOut: string;
+  menuResetZoom: string;
 
   // Share notifications
   noticeEndpointRequired: string;
@@ -226,6 +230,10 @@ const ZH_STRINGS: I18nStrings = {
   menuBindOther: "接管其他已有链接…",
   menuRevokeShare: "撤销 HTML 分享",
   menuOpenExternal: "在默认应用中打开",
+  menuReloadPage: "重新加载页面",
+  menuZoomIn: "放大",
+  menuZoomOut: "缩小",
+  menuResetZoom: "重置缩放",
 
   noticeEndpointRequired: "请先在设置中填写分享服务地址",
   noticeTokenRequired: "请先在设置中填写 API 密钥",
@@ -395,6 +403,10 @@ const EN_STRINGS: I18nStrings = {
   menuBindOther: "Take over existing link…",
   menuRevokeShare: "Revoke HTML share",
   menuOpenExternal: "Open in default app",
+  menuReloadPage: "Reload page",
+  menuZoomIn: "Zoom in",
+  menuZoomOut: "Zoom out",
+  menuResetZoom: "Reset zoom",
 
   noticeEndpointRequired: "Set share endpoint URL in settings first",
   noticeTokenRequired: "Set API token in settings first",

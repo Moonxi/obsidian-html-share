@@ -3,8 +3,48 @@ import fs from "node:fs";
 import path from "node:path";
 
 let mockObsidianLang = "zh-CN";
+
+class MockFileView {
+  public app: { scope: object; workspace: { trigger: (...args: unknown[]) => void } };
+  public leaf: unknown;
+  public file: { path: string; basename: string; extension: string } | null = null;
+  public allowNoFile = true;
+  public scope: unknown = null;
+  public contentEl: unknown = {};
+  public superPaneMenuCalls: Array<{ menu: unknown; source: string }> = [];
+
+  constructor(leaf: { app?: { scope: object; workspace: { trigger: (...args: unknown[]) => void } } }) {
+    this.leaf = leaf;
+    this.app = leaf?.app ?? {
+      scope: {},
+      workspace: { trigger: () => {} },
+    };
+  }
+
+  public onPaneMenu(menu: unknown, source: string): void {
+    this.superPaneMenuCalls.push({ menu, source });
+  }
+}
+
+class MockScope {
+  constructor(_parent?: unknown) {}
+  public register(_modifiers: unknown, _key: string | null, _func: unknown): void {}
+}
+
 await mock.module("obsidian", () => ({
   getLanguage: () => mockObsidianLang,
+  FileView: MockFileView,
+  Scope: MockScope,
+  Notice: class {
+    constructor(_msg: string) {}
+  },
+  Platform: { isDesktopApp: true, isMacOS: true },
+  Keymap: { isModEvent: () => false },
+  TFile: class {},
+  WorkspaceLeaf: class {},
+  Menu: class {},
+  requireApiVersion: () => false,
+  setIcon: () => {},
 }));
 
 const { formatRelativeSyncTime, resolveLocale, setLanguageProvider, t } = await import(
@@ -1366,5 +1406,157 @@ describe("Obsidian Plugin Core Modules & Full-Stack Sync Integration", () => {
 
     unsubscribe();
     queue.dispose();
+  });
+
+  test("HtmlFileView.onPaneMenu populates view actions on 'more-options', avoids duplicates on 'tab-header', and triggers workspace 'file-menu'", async () => {
+    const { HtmlFileView } = await import("../plugin/src/htmlView");
+
+    interface RecordedMenuItem {
+      section: string;
+      title: string;
+      icon: string;
+      clickHandler: (() => void) | null;
+    }
+    const createFakeMenu = () => {
+      const items: RecordedMenuItem[] = [];
+      return {
+        items,
+        addItem(cb: (item: unknown) => void) {
+          const rec: RecordedMenuItem = {
+            section: "",
+            title: "",
+            icon: "",
+            clickHandler: null,
+          };
+          const builder = {
+            setSection(sec: string) {
+              rec.section = sec;
+              return builder;
+            },
+            setTitle(title: string) {
+              rec.title = title;
+              return builder;
+            },
+            setIcon(icon: string) {
+              rec.icon = icon;
+              return builder;
+            },
+            onClick(fn: () => void) {
+              rec.clickHandler = fn;
+              return builder;
+            },
+          };
+          cb(builder);
+          items.push(rec);
+          return this;
+        },
+      };
+    };
+
+    const triggeredEvents: Array<{ name: string; args: unknown[] }> = [];
+    const fakeLeaf = {
+      app: {
+        scope: {},
+        workspace: {
+          trigger: (name: string, ...args: unknown[]) => {
+            triggeredEvents.push({ name, args });
+          },
+        },
+      },
+    };
+
+    const view = new HtmlFileView(fakeLeaf as never, { settings: { strictSandbox: false } } as never);
+
+    // 1. Guard: no file loaded -> returns early without adding items or triggering file-menu
+    const emptyMenu = createFakeMenu();
+    view.onPaneMenu(emptyMenu as never, "more-options");
+    expect(emptyMenu.items.length).toBe(0);
+    expect(triggeredEvents.length).toBe(0);
+
+    // 2. Load file & trigger 'more-options' in preview mode (ZH)
+    const fakeFile = { path: "docs/report.html", basename: "report", extension: "html" };
+    (view as unknown as { file: typeof fakeFile }).file = fakeFile;
+
+    const invokedActions: string[] = [];
+    view.toggleMode = async () => {
+      invokedActions.push("toggleMode");
+    };
+    view.openFindBar = () => {
+      invokedActions.push("openFindBar");
+    };
+    view.forceReload = async () => {
+      invokedActions.push("forceReload");
+    };
+    view.zoomIn = () => {
+      invokedActions.push("zoomIn");
+    };
+    view.zoomOut = () => {
+      invokedActions.push("zoomOut");
+    };
+    view.resetZoom = () => {
+      invokedActions.push("resetZoom");
+    };
+    view.printDocument = () => {
+      invokedActions.push("printDocument");
+    };
+
+    mockObsidianLang = "zh-CN";
+    const moreMenuZh = createFakeMenu();
+    view.onPaneMenu(moreMenuZh as never, "more-options");
+
+    expect(moreMenuZh.items.map(({ section, title, icon }) => ({ section, title, icon }))).toEqual([
+      { section: "pane", title: "切换源码编辑", icon: "code" },
+      { section: "pane", title: "页内查找", icon: "search" },
+      { section: "pane", title: "重新加载页面", icon: "refresh-cw" },
+      { section: "pane", title: "放大", icon: "zoom-in" },
+      { section: "pane", title: "缩小", icon: "zoom-out" },
+      { section: "pane", title: "重置缩放", icon: "rotate-ccw" },
+      { section: "action", title: "打印或导出 PDF", icon: "printer" },
+    ]);
+    expect(triggeredEvents.length).toBe(1);
+    expect(triggeredEvents[0]).toEqual({
+      name: "file-menu",
+      args: [moreMenuZh, fakeFile, "more-options", fakeLeaf],
+    });
+
+    for (const item of moreMenuZh.items) {
+      item.clickHandler?.();
+    }
+    expect(invokedActions).toEqual([
+      "toggleMode",
+      "openFindBar",
+      "forceReload",
+      "zoomIn",
+      "zoomOut",
+      "resetZoom",
+      "printDocument",
+    ]);
+
+    // 3. Source mode + English Sentence Case ('more-options') switches first item to 'Preview HTML' / 'eye'
+    mockObsidianLang = "en";
+    (view as unknown as { mode: "preview" | "source" }).mode = "source";
+    const moreMenuEn = createFakeMenu();
+    view.onPaneMenu(moreMenuEn as never, "more-options");
+    expect(moreMenuEn.items.map(({ section, title, icon }) => ({ section, title, icon }))).toEqual([
+      { section: "pane", title: "Preview HTML", icon: "eye" },
+      { section: "pane", title: "Find in page", icon: "search" },
+      { section: "pane", title: "Reload page", icon: "refresh-cw" },
+      { section: "pane", title: "Zoom in", icon: "zoom-in" },
+      { section: "pane", title: "Zoom out", icon: "zoom-out" },
+      { section: "pane", title: "Reset zoom", icon: "rotate-ccw" },
+      { section: "action", title: "Print or export PDF", icon: "printer" },
+    ]);
+
+    // 4. 'tab-header' context menu delegates directly to workspace 'file-menu' without duplicating pane items
+    triggeredEvents.length = 0;
+    const tabHeaderMenu = createFakeMenu();
+    view.onPaneMenu(tabHeaderMenu as never, "tab-header");
+    expect(tabHeaderMenu.items.length).toBe(0);
+    expect(triggeredEvents).toEqual([
+      {
+        name: "file-menu",
+        args: [tabHeaderMenu, fakeFile, "tab-header", fakeLeaf],
+      },
+    ]);
   });
 });

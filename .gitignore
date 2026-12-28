@@ -1,6 +1,8 @@
 node_modules/
 .wrangler/
 .gemini-task/
+/main.js
+/main.js.map
 plugin/main.js
 plugin/main.js.map
 .dev.vars

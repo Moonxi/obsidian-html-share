@@ -119,10 +119,17 @@ export class HtmlShareSettingTab extends PluginSettingTab {
         }),
       );
 
-
     const headingSetting = new Setting(containerEl)
       .setName(strings.settingSharedHeading)
       .setHeading();
+
+    const searchWrap = containerEl.createDiv({ cls: "moonxi-shared-search-wrap" });
+    const searchInput = searchWrap.createEl("input", {
+      type: "search",
+      value: this.filterQuery,
+      placeholder: strings.settingSearchPlaceholder,
+      cls: "moonxi-shared-search-input",
+    });
 
     const listContainer = containerEl.createDiv({ cls: "moonxi-shared-list" });
 
@@ -134,7 +141,7 @@ export class HtmlShareSettingTab extends PluginSettingTab {
           const res = await this.plugin.reconcileRemoteShares();
           this.plugin.sound.playPublish();
           new Notice(strings.noticeReconciled(res.updatedAliases, res.prunedGhosts));
-          this.renderSharedRows(listContainer);
+          this.renderSharedRows(listContainer, searchWrap);
         } catch (err) {
           new Notice(strings.noticeSyncFailed(err instanceof Error ? err.message : String(err)));
         } finally {
@@ -144,23 +151,12 @@ export class HtmlShareSettingTab extends PluginSettingTab {
       }),
     );
 
-    const activeShares = this.plugin.manifestStore.listActive();
-    if (activeShares.length > 0) {
-      const searchWrap = containerEl.createDiv({ cls: "moonxi-shared-search-wrap" });
-      containerEl.insertBefore(searchWrap, listContainer);
-      const searchInput = searchWrap.createEl("input", {
-        type: "search",
-        value: this.filterQuery,
-        placeholder: strings.settingSearchPlaceholder,
-        cls: "moonxi-shared-search-input",
-      });
-      searchInput.addEventListener("input", () => {
-        this.filterQuery = searchInput.value;
-        this.renderSharedRows(listContainer);
-      });
-    }
+    searchInput.addEventListener("input", () => {
+      this.filterQuery = searchInput.value;
+      this.renderSharedRows(listContainer, searchWrap);
+    });
 
-    this.renderSharedRows(listContainer);
+    this.renderSharedRows(listContainer, searchWrap);
   }
 
   private matchesFilter(entry: ShareManifestEntry, needle: string): boolean {
@@ -182,11 +178,12 @@ export class HtmlShareSettingTab extends PluginSettingTab {
     return false;
   }
 
-  private renderSharedRows(listContainer: HTMLElement): void {
+  private renderSharedRows(listContainer: HTMLElement, searchWrap: HTMLElement): void {
     this.clearCopyTimers();
     listContainer.empty();
     const strings = t();
     const allActive = this.plugin.manifestStore.listActive();
+    searchWrap.toggle(allActive.length > 0);
 
     if (allActive.length === 0) {
       listContainer.createDiv({
@@ -286,7 +283,7 @@ export class HtmlShareSettingTab extends PluginSettingTab {
         const origOnClose = modal.onClose.bind(modal);
         modal.onClose = () => {
           origOnClose();
-          this.display();
+          this.renderSharedRows(listContainer, searchWrap);
         };
         modal.open();
       });
@@ -298,7 +295,7 @@ export class HtmlShareSettingTab extends PluginSettingTab {
         });
         rebindBtn.addEventListener("click", () => {
           new PickHtmlFileForShareModal(this.plugin, entry.shareId, () => {
-            this.display();
+            this.renderSharedRows(listContainer, searchWrap);
           }).open();
         });
       } else {
@@ -326,7 +323,7 @@ export class HtmlShareSettingTab extends PluginSettingTab {
             await this.plugin.revokeShare(entry.shareId);
             this.plugin.sound.playRevoke();
             new Notice(strings.noticeRevoked);
-            this.display();
+            this.renderSharedRows(listContainer, searchWrap);
           } catch (err) {
             revokeBtn.disabled = false;
             new Notice(

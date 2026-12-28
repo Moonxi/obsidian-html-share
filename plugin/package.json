@@ -1,9 +1,9 @@
 {
   "name": "moonxi-html-share",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "scripts": {
-    "build": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
